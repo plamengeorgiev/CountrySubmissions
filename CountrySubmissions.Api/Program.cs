@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+using CountrySubmissions.Api.Services;
 using CountrySubmissions.Api.Auth;
 using CountrySubmissions.Api.Data;
 using CountrySubmissions.Api.Errors;
@@ -11,7 +13,9 @@ var builder = WebApplication.CreateBuilder(args);
 if (!builder.Environment.IsDevelopment() && !builder.Environment.IsEnvironment("Testing"))
     throw new InvalidOperationException("Development authentication cannot run in this environment.");
 
-builder.Services.AddControllers();
+builder.Services.AddControllers().AddJsonOptions(options =>
+    options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
+builder.Services.AddScoped<SubmissionService>();   // one instance per request
 builder.Services.AddOpenApi();
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlite(builder.Configuration.GetConnectionString("Default")));
