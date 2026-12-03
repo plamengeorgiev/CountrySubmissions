@@ -105,3 +105,10 @@ Distribution:  Pending -> Completed   (only after approval)
 - Uploads are limited to 10 MB PDF/DOCX files, checked by extension and leading bytes. There is no
   malware scan or full validation of file contents.
 - Lists are not paginated, and workflow actions load document bytes.
+- A submission stays in review if its assigned Reviewer becomes unavailable. I kept to the required
+  approve/return actions; a next step would be an audited recall by an Editor, followed by resubmission.
+- Editors in a country share one draft, and a later upload replaces an earlier one. Overlapping saves
+  are rejected, but an Editor can submit a draft changed since they last viewed it. Requiring clients 
+  to send back the version they last saw (`ETag`/`If-Match`) would prevent this.
+- Audit events do not repeat the Reviewer (stored on the snapshot) or recipient (stored on the
+  submission), and they do not record file details for replaced drafts.
