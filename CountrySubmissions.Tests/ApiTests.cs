@@ -238,6 +238,23 @@ public class ApiTests : IDisposable
         await Expect(HttpStatusCode.BadRequest, Upload(Ana, id, "big.pdf", content));
     }
 
+    [Fact]
+    public async Task Submission_with_history_cannot_be_deleted()
+    {
+        var id = await CreateInReview();
+        using (var scope = _factory.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+
+            // Only the submission is loaded, so the database must protect its history.
+            db.Remove(await db.Submissions.SingleAsync(s => s.Id == id));
+            await Assert.ThrowsAsync<DbUpdateException>(() => db.SaveChangesAsync());
+        }
+
+        Assert.Single(await Read<List<SnapshotResponse>>(Ana, $"{id}/snapshots"));
+        Assert.Equal(3, (await Read<List<AuditResponse>>(Ana, $"{id}/audit")).Count);
+    }
+
     // ---- Helpers ----
 
     private async Task<Guid> Create()

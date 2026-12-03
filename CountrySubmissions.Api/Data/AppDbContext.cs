@@ -31,8 +31,9 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             e.HasOne(s => s.Decision).WithOne().HasForeignKey<DecisionStep>(d => d.SubmissionId);
             e.HasOne(s => s.Distribution).WithOne().HasForeignKey<DistributionStep>(d => d.SubmissionId);
             e.HasOne(s => s.Draft).WithOne().HasForeignKey<DraftDocument>(d => d.SubmissionId);
-            e.HasMany(s => s.Snapshots).WithOne().HasForeignKey(x => x.SubmissionId);
-            e.HasMany(s => s.AuditEvents).WithOne().HasForeignKey(x => x.SubmissionId);
+            // History must outlive any attempt to delete its submission.
+            e.HasMany(s => s.Snapshots).WithOne().HasForeignKey(x => x.SubmissionId).OnDelete(DeleteBehavior.Restrict);
+            e.HasMany(s => s.AuditEvents).WithOne().HasForeignKey(x => x.SubmissionId).OnDelete(DeleteBehavior.Restrict);
             e.HasOne<User>().WithMany().HasForeignKey(s => s.CreatedById).OnDelete(DeleteBehavior.Restrict);
         });
 

@@ -370,7 +370,7 @@ namespace CountrySubmissions.Api.Migrations
                     b.HasOne("CountrySubmissions.Api.Domain.Submission", null)
                         .WithMany("AuditEvents")
                         .HasForeignKey("SubmissionId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("Snapshot");
@@ -434,7 +434,7 @@ namespace CountrySubmissions.Api.Migrations
                     b.HasOne("CountrySubmissions.Api.Domain.Submission", null)
                         .WithMany("Snapshots")
                         .HasForeignKey("SubmissionId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("CountrySubmissions.Api.Domain.User", null)
