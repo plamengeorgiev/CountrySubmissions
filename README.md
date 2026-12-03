@@ -76,7 +76,8 @@ Distribution:  Pending -> Completed   (only after approval)
 - **Rules in the domain.** `Submission` enforces role, country, assignment and state. Services
   coordinate loading and saving; controllers handle HTTP.
 - **Immutable history.** Each submission copies the document bytes into a numbered snapshot with a
-  SHA-256 hash. The approved step references the approved snapshot. `AppDbContext` rejects tracked updates and deletes of snapshots and audit events, and foreign keys
+  SHA-256 hash. The approved step references the approved snapshot. `AppDbContext` rejects tracked 
+  updates and deletes of snapshots and audit events, and foreign keys
   prevent deleting a submission that has history. Raw SQL and bulk operations can still change
   history rows directly; production would add database permissions or write-once storage.
 - **Atomic audit.** A workflow change and its audit event are saved in one transaction. Successful

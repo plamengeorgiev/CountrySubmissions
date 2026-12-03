@@ -91,6 +91,23 @@ public class ApiTests : IDisposable
         }
     }
 
+    [Fact]
+    public async Task Submission_with_history_cannot_be_deleted()
+    {
+        var id = await CreateInReview();
+        using (var scope = _factory.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+
+            // Only the submission is loaded, so the database must protect its history.
+            db.Remove(await db.Submissions.SingleAsync(s => s.Id == id));
+            await Assert.ThrowsAsync<DbUpdateException>(() => db.SaveChangesAsync());
+        }
+
+        Assert.Single(await Read<List<SnapshotResponse>>(Ana, $"{id}/snapshots"));
+        Assert.Equal(3, (await Read<List<AuditResponse>>(Ana, $"{id}/audit")).Count);
+    }
+
     // ---- Authorization ----
 
     [Fact]
@@ -236,23 +253,6 @@ public class ApiTests : IDisposable
         var content = new byte[10 * 1024 * 1024 + 1];
         V1.CopyTo(content, 0);
         await Expect(HttpStatusCode.BadRequest, Upload(Ana, id, "big.pdf", content));
-    }
-
-    [Fact]
-    public async Task Submission_with_history_cannot_be_deleted()
-    {
-        var id = await CreateInReview();
-        using (var scope = _factory.Services.CreateScope())
-        {
-            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-
-            // Only the submission is loaded, so the database must protect its history.
-            db.Remove(await db.Submissions.SingleAsync(s => s.Id == id));
-            await Assert.ThrowsAsync<DbUpdateException>(() => db.SaveChangesAsync());
-        }
-
-        Assert.Single(await Read<List<SnapshotResponse>>(Ana, $"{id}/snapshots"));
-        Assert.Equal(3, (await Read<List<AuditResponse>>(Ana, $"{id}/audit")).Count);
     }
 
     // ---- Helpers ----
